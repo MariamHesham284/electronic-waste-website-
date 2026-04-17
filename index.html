@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Waste Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root {
+  --burg:      #6b1226;
+  --burg-mid:  #8c1a33;
+  --burg-lite: #b8233f;
+  --burg-pale: #f9f0f2;
+  --burg-tint: #f2e4e7;
+  --cream:     #fdfaf8;
+  --white:     #ffffff;
+  --ink:       #1a0810;
+  --ink2:      #4a2535;
+  --ink3:      #8c6272;
+  --line:      rgba(107,18,38,0.1);
+  --line2:     rgba(107,18,38,0.18);
+  --shadow-sm: 0 1px 3px rgba(107,18,38,0.08), 0 1px 2px rgba(107,18,38,0.04);
+  --shadow-md: 0 4px 16px rgba(107,18,38,0.10), 0 2px 6px rgba(107,18,38,0.06);
+  --shadow-lg: 0 12px 40px rgba(107,18,38,0.15), 0 4px 12px rgba(107,18,38,0.08);
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 26px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--cream);
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+
+.shell {
+  width: 430px; height: 800px;
+  background: var(--white);
+  border-radius: 36px;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
+  position: relative;
+}
+
+.pg { display:none; flex:1; flex-direction:column; overflow:hidden; }
+.pg.on { display:flex; }
+
+/* AUTH */
+.auth-bg {
+  background: var(--burg);
+  position: relative; overflow: hidden;
+  flex: 1; display:flex; flex-direction:column;
+}
+.auth-bg::before, .auth-bg::after {
+  content:''; position:absolute; border-radius:50%;
+  background: rgba(255,255,255,0.04);
+}
+.auth-bg::before { width:320px;height:320px; top:-80px; right:-80px; }
+.auth-bg::after  { width:200px;height:200px; bottom:60px; left:-60px; }
+
+.auth-top {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:10px; padding:50px 30px 30px; position:relative; z-index:1;
+}
+
+.brand-mark {
+  width:68px; height:68px; border-radius:20px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px; margin-bottom:4px;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px; font-weight: 700;
+  color: #fff; letter-spacing: -0.3px;
+  text-align:center; line-height:1.2;
+}
+.brand-name em {
+  color: rgba(255,255,255,0.55); font-style:normal; font-size:12px;
+  display:block; font-family:'Plus Jakarta Sans',sans-serif;
+  font-weight:400; margin-top:5px; letter-spacing:0;
+}
+
+.auth-sheet {
+  background: var(--white);
+  border-radius: 28px 28px 0 0;
+  padding: 28px 26px 30px;
+  display:flex; flex-direction:column; gap:16px;
+  box-shadow: 0 -8px 30px rgba(107,18,38,0.12);
+  position:relative; z-index:2;
+}
+
+.sheet-title { font-size:20px; font-weight:700; color:var(--ink); }
+
+.field { display:flex; flex-direction:column; gap:6px; }
+.field label {
+  font-size:11px; font-weight:700; letter-spacing:0.7px;
+  text-transform:uppercase; color:var(--ink3);
+}
+
+.inp {
+  background: var(--burg-pale);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--ink); font-family:'Plus Jakarta Sans',sans-serif;
+  font-size: 14px; padding: 13px 15px;
+  outline:none; transition: border-color .18s, background .18s; width:100%;
+}
+.inp::placeholder { color:var(--ink3); }
+.inp:focus { border-color: var(--burg-mid); background: var(--white); }
+textarea.inp { resize:none; height:82px; }
+
+.btn-primary {
+  background: var(--burg); color: #fff; border:none;
+  border-radius: var(--r-sm); padding:14px;
+  font-size:15px; font-weight:700;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer; transition: background .18s, transform .12s;
+}
+.btn-primary:hover { background: var(--burg-mid); transform: translateY(-1px); }
+
+.auth-foot { font-size:13px; color:var(--ink3); text-align:center; }
+.auth-foot a { color:var(--burg); font-weight:600; cursor:pointer; text-decoration:none; }
+
+/* ROLE */
+.role-pg {
+  background: var(--burg);
+  align-items:center; justify-content:center;
+  gap:24px; padding:36px 26px;
+  position:relative; overflow:hidden;
+}
+.role-pg::before {
+  content:''; position:absolute;
+  width:400px;height:400px; border-radius:50%;
+  background: rgba(255,255,255,0.04); top:-150px; left:-100px;
+}
+.role-head { text-align:center; position:relative; z-index:1; }
+.role-head h2 { font-family:'Playfair Display',serif; font-size:26px; color:#fff; margin-bottom:6px; }
+.role-head p { font-size:13px; color:rgba(255,255,255,0.55); }
+.role-cards { display:flex; flex-direction:column; gap:12px; width:100%; position:relative; z-index:1; }
+.role-card {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: var(--r-lg);
+  padding: 20px 22px; cursor:pointer; transition: all .2s;
+  display:flex; align-items:center; gap:18px;
+}
+.role-card:hover { background: rgba(255,255,255,0.17); transform:translateY(-2px); }
+.role-ico {
+  width:52px;height:52px; border-radius:15px;
+  background: rgba(255,255,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px; flex-shrink:0;
+}
+.role-txt h3 { font-size:16px; font-weight:700; color:#fff; margin-bottom:3px; }
+.role-txt p { font-size:12px; color:rgba(255,255,255,0.55); line-height:1.4; }
+.role-arrow { margin-left:auto; color:rgba(255,255,255,0.4); font-size:18px; }
+
+/* APP CHROME */
+.app-header {
+  padding: 18px 20px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom: 1px solid var(--line); flex-shrink:0; background:var(--white);
+}
+.hd-left { display:flex; align-items:center; gap:11px; }
+.av {
+  width:38px;height:38px; border-radius:11px; background: var(--burg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:#fff; flex-shrink:0;
+}
+.av.tech { background: linear-gradient(135deg,var(--burg),var(--burg-lite)); }
+.hd-info .name { font-size:14px;font-weight:700;color:var(--ink); }
+.hd-info .role-lbl { font-size:11px;color:var(--ink3); margin-top:1px; }
+.notif-btn {
+  width:36px;height:36px; border-radius:10px;
+  background:var(--burg-pale); border:none; cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px; position:relative; transition:background .15s;
+}
+.notif-btn:hover { background:var(--burg-tint); }
+.notif-dot {
+  position:absolute; top:7px;right:7px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--burg-lite); border:1.5px solid var(--white);
+}
+
+/* NAV */
+.nav {
+  display:flex; gap:2px; padding:8px 12px;
+  background:var(--white); flex-shrink:0;
+  border-bottom: 1px solid var(--line);
+}
+.nav-btn {
+  flex:1; padding:9px 4px; border:none; background:transparent;
+  font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:600;
+  color:var(--ink3); cursor:pointer; border-radius:9px; transition: all .18s;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+}
+.nav-btn .ni { font-size:18px; }
+.nav-btn.on { background:var(--burg-pale); color:var(--burg); }
+
+/* TABS */
+.tab { display:none; flex:1; overflow-y:auto; padding:18px; flex-direction:column; }
+.tab.on { display:flex; }
+.tab::-webkit-scrollbar { width:0; }
+
+/* SECTION */
+.sec-hd { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
+.sec-hd h3 { font-size:16px;font-weight:700;color:var(--ink); }
+.sec-hd span { font-size:12px;color:var(--ink3); }
+
+/* INFO PAGES (About / Work) */
+.info-content {
+  padding: 24px; color: var(--ink); line-height: 1.6;
+}
+.info-content h2 { font-family: 'Playfair Display', serif; margin-bottom: 15px; color: var(--burg); }
+.info-content p { margin-bottom: 15px; font-size: 14px; color: var(--ink2); }
+.back-bar { padding: 15px; border-bottom: 1px solid var(--line); }
+.back-btn { background: none; border: none; color: var(--burg); font-weight: 700; cursor: pointer; }
+
+/* CARDS */
+.card {
+  background:var(--white); border:1px solid var(--line2);
+  border-radius:var(--r-lg); padding:18px;
+  display:flex; flex-direction:column; gap:14px;
+  box-shadow: var(--shadow-sm); margin-bottom:18px;
+}
+
+.upload-zone {
+  border: 1.5px dashed var(--line2);
+  border-radius: var(--r-sm); padding:18px; text-align:center;
+  cursor:pointer; transition:border-color .18s, background .18s; position:relative;
+}
+.upload-zone:hover { border-color:var(--burg-mid); background:var(--burg-pale); }
+.upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer; }
+.upload-zone .uico { font-size:24px; margin-bottom:5px; }
+.upload-zone p { font-size:12px; color:var(--ink3); }
+.upload-zone strong { font-size:13px; color:var(--burg); display:block; }
+
+/* REQUEST CARD */
+.req-card {
+  background:var(--white); border:1px solid var(--line);
+  border-radius:var(--r-md); padding:16px; margin-bottom:12px;
+  box-shadow:var(--shadow-sm); transition: box-shadow .18s, border-color .18s;
+}
+.req-card:hover { box-shadow:var(--shadow-md); border-color:var(--line2); }
+.req-top { display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px; }
+.req-title { font-size:15px;font-weight:700;color:var(--ink); }
+.req-desc { font-size:13px;color:var(--ink3);line-height:1.55;margin-top:3px; }
+.badge {
+  font-size:10px;font-weight:700;letter-spacing:0.4px;
+  padding:4px 10px;border-radius:20px; flex-shrink:0; text-transform:uppercase;
+}
+.badge-pending { background:rgba(212,136,10,0.1);color:#a06800;border:1px solid rgba(212,136,10,0.2); }
+.badge-active  { background:rgba(107,18,38,0.08);color:var(--burg);border:1px solid var(--line2); }
+.badge-done    { background:rgba(16,130,80,0.08);color:#0d7a4c;border:1px solid rgba(16,130,80,0.2); }
+.req-meta { font-size:11px;color:var(--ink3);margin-top:10px; }
+.req-card img { width:100%;border-radius:8px;margin-top:10px; }
+
+/* CHAT */
+.chat-wrap { flex:1;display:flex;flex-direction:column;min-height:0; }
+.chat-msgs { flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px; }
+.chat-msgs::-webkit-scrollbar{width:0;}
+.msg-row { display:flex; }
+.msg-row.me { justify-content:flex-end; }
+.bubble {
+  max-width:72%;padding:11px 15px;font-size:13px;line-height:1.5;border-radius:18px;
+}
+.bubble.them { background:var(--burg-pale);color:var(--ink);border-radius:4px 18px 18px 18px;border:1px solid var(--line); }
+.bubble.me   { background:var(--burg);color:#fff;border-radius:18px 4px 18px 18px; }
+.chat-bar { display:flex;gap:8px;padding:12px 0 0;border-top:1px solid var(--line);flex-shrink:0; }
+.chat-bar .inp { flex:1;padding:12px 14px; }
+.send-btn {
+  width:46px;height:46px;border-radius:12px;background:var(--burg);border:none;
+  cursor:pointer;color:#fff;font-size:17px;flex-shrink:0;transition:background .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.send-btn:hover{background:var(--burg-mid);}
+
+/* ACCOUNT */
+.profile-banner {
+  background: var(--burg); border-radius:var(--r-lg);
+  padding:22px;display:flex;align-items:center;gap:16px;
+  margin-bottom:16px;position:relative;overflow:hidden;
+}
+.profile-banner::before {
+  content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,0.05);top:-80px;right:-40px;
+}
+.p-av {
+  width:56px;height:56px;border-radius:16px;
+  background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;color:#fff;flex-shrink:0;position:relative;z-index:1;
+}
+.p-info { position:relative;z-index:1; }
+.p-info .p-name { font-size:17px;font-weight:700;color:#fff; }
+.p-info .p-role { font-size:12px;color:rgba(255,255,255,0.55);margin-top:2px; }
+.stats-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px; }
+.stat-box {
+  background:var(--white);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:14px;text-align:center;box-shadow:var(--shadow-sm);
+}
+.stat-num { font-size:24px;font-weight:700;color:var(--burg);font-family:'Playfair Display',serif; }
+.stat-lbl { font-size:11px;color:var(--ink3);margin-top:2px;font-weight:500; }
+.divider{height:1px;background:var(--line);margin:4px 0 16px;}
+.menu-item {
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:15px 16px;display:flex;align-items:center;gap:13px;margin-bottom:8px;
+  cursor:pointer;transition:all .15s;box-shadow:var(--shadow-sm);
+}
+.menu-item:hover{border-color:var(--line2);box-shadow:var(--shadow-md);}
+.menu-ico{width:36px;height:36px;border-radius:10px;background:var(--burg-pale);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.menu-txt{flex:1;}
+.menu-txt p{font-size:14px;font-weight:600;color:var(--ink);}
+.menu-txt small{font-size:12px;color:var(--ink3);}
+.menu-arr{color:var(--ink3);font-size:16px;}
+.menu-item.danger .menu-txt p{color:#c0392b;}
+.menu-item.danger .menu-ico{background:rgba(192,57,43,0.08);}
+
+/* TECH */
+.tech-req {
+  background:var(--white);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow-sm);
+}
+.tr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.tr-user{display:flex;align-items:center;gap:9px;}
+.tr-av{width:30px;height:30px;border-radius:9px;background:var(--burg-pale);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--burg);}
+.tr-name{font-size:13px;font-weight:600;color:var(--ink);}
+.tr-device{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.tr-desc{font-size:13px;color:var(--ink3);line-height:1.5;}
+.action-row{display:flex;gap:8px;margin-top:13px;}
+.act{flex:1;padding:10px;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s;text-transform:uppercase;letter-spacing:0.3px;}
+.act:hover{transform:translateY(-1px);}
+.act.accept{background:rgba(107,18,38,0.08);color:var(--burg);border:1px solid var(--line2);}
+.act.done{background:rgba(16,130,80,0.08);color:#0d7a4c;border:1px solid rgba(16,130,80,0.2);}
+.act.remove{background:rgba(192,57,43,0.07);color:#c0392b;border:1px solid rgba(192,57,43,0.15);}
+
+.u-item{background:var(--white);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;box-shadow:var(--shadow-sm);}
+.u-av{width:40px;height:40px;border-radius:12px;background:var(--burg-pale);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--burg);flex-shrink:0;}
+.u-name{font-size:14px;font-weight:700;color:var(--ink);}
+.u-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+.cu-item{background:var(--white);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px;display:flex;align-items:center;gap:11px;margin-bottom:8px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow-sm);}
+.cu-item:hover,.cu-item.sel{border-color:var(--burg);background:var(--burg-pale);}
+.cu-av{width:36px;height:36px;border-radius:10px;background:var(--burg-tint);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--burg);flex-shrink:0;}
+
+.empty{text-align:center;padding:48px 20px;color:var(--ink3);}
+.empty .eico{font-size:40px;margin-bottom:12px;}
+.empty p{font-size:14px;font-weight:500;}
+.empty small{font-size:12px;}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.pg.on > *{animation:slideUp .3s ease both;}
+.pg.on > *:nth-child(2){animation-delay:.05s;}
+.pg.on > *:nth-child(3){animation-delay:.1s;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div id="pg-login" class="pg on">
+  <div class="auth-bg">
+    <div class="auth-top">
+      <div class="brand-mark">♻️</div>
+      <div class="brand-name">E-Waste Platform<em>Enterprise Repair & Recycling</em></div>
+    </div>
+    <div class="auth-sheet">
+      <div class="sheet-title">Welcome back</div>
+      <div class="field"><label>Username</label><input class="inp" id="loginName" placeholder="Enter your username"></div>
+      <div class="field"><label>Password</label><input class="inp" id="loginPass" type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="login()">Sign In →</button>
+      <div class="auth-foot">No account? <a onclick="show('pg-register')">Create one</a></div>
+      <div class="auth-foot" style="margin-top: 10px;">
+        <a onclick="show('pg-about')">About Us</a> • <a onclick="show('pg-work')">Work With Us</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-about" class="pg">
+  <div class="back-bar"><button class="back-btn" onclick="show('pg-login')">← Back</button></div>
+  <div class="info-content">
+    <h2>About Our Mission</h2>
+    <p>We are a dedicated platform focused on reducing electronic waste through professional repair and sustainable recycling solutions.</p>
+    <p>Our goal is to connect businesses and individuals with certified technicians to extend the life of electronic devices and ensure toxic waste is handled responsibly.</p>
+    <div class="card" style="background: var(--burg-pale);">
+        <p style="font-weight: 700; color: var(--burg);">Saving the planet, one device at a time.</p>
+    </div>
+  </div>
+</div>
+
+<div id="pg-work" class="pg">
+  <div class="back-bar"><button class="back-btn" onclick="show('pg-login')">← Back</button></div>
+  <div class="info-content">
+    <h2>Join Our Team</h2>
+    <p>Are you a skilled technician? We are always looking for experts in laptop, mobile, and hardware repair.</p>
+    <p><strong>Benefits of joining:</strong></p>
+    <ul style="padding-left: 20px; font-size: 14px; color: var(--ink2);">
+        <li>Access to a large client base</li>
+        <li>Manage your own schedule</li>
+        <li>Be part of a sustainable future</li>
+    </ul>
+    <br>
+    <p>To apply, please send your portfolio to: <br><strong style="color:var(--burg);">careers@ewaste-platform.com</strong></p>
+  </div>
+</div>
+
+<div id="pg-register" class="pg">
+  <div class="auth-bg">
+    <div class="auth-top">
+      <div class="brand-mark">♻️</div>
+      <div class="brand-name">E-Waste Platform<em>Join thousands of businesses</em></div>
+    </div>
+    <div class="auth-sheet">
+      <div class="sheet-title">Create account</div>
+      <div class="field"><label>Username</label><input class="inp" id="regName" placeholder="Choose a username"></div>
+      <div class="field"><label>Password</label><input class="inp" id="regPass" type="password" placeholder="••••••••"></div>
+      <button class="btn-primary" onclick="register()">Create Account →</button>
+      <div class="auth-foot">Have an account? <a onclick="show('pg-login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-role" class="pg role-pg">
+  <div class="role-head"><h2>How are you joining?</h2><p>Select your role to continue</p></div>
+  <div class="role-cards">
+    <div class="role-card" onclick="setRole('client')">
+      <div class="role-ico">📦</div>
+      <div class="role-txt"><h3>Client</h3><p>Submit repair requests and track your devices</p></div>
+      <span class="role-arrow">›</span>
+    </div>
+    <div class="role-card" onclick="checkTech()">
+      <div class="role-ico">🔧</div>
+      <div class="role-txt"><h3>Technician</h3><p>Manage requests and deliver repair services</p></div>
+      <span class="role-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<div id="pg-client" class="pg">
+  <div class="app-header">
+    <div class="hd-left">
+      <div class="av" id="clAv">CL</div>
+      <div class="hd-info"><div class="name" id="clName">Client</div><div class="role-lbl">Client Account</div></div>
+    </div>
+    <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+  </div>
+  <div class="nav">
+    <button class="nav-btn on" onclick="goTab('cl','req',this)"><span class="ni">📋</span>Requests</button>
+    <button class="nav-btn" onclick="goTab('cl','chat',this)"><span class="ni">💬</span>Chat</button>
+    <button class="nav-btn" onclick="goTab('cl','acc',this)"><span class="ni">👤</span>Account</button>
+  </div>
+
+  <div class="tab on" id="cl-req">
+    <div class="sec-hd"><h3>New Request</h3></div>
+    <div class="card">
+      <div class="field"><label>Device Type</label><input class="inp" id="device" placeholder="e.g. Laptop, Phone, Tablet"></div>
+      <div class="field"><label>Problem Description</label><textarea class="inp" id="problem" placeholder="Describe the issue in detail..."></textarea></div>
+      <div class="upload-zone">
+        <input type="file" id="img" accept="image/*" onchange="previewImg(this)">
+        <div class="uico">📎</div>
+        <strong>Attach a photo</strong>
+        <p>Tap to browse your files</p>
+      </div>
+      <div id="imgPrev"></div>
+      <button class="btn-primary" onclick="addReq()">Submit Request →</button>
+    </div>
+    <div class="sec-hd"><h3>My Requests</h3><span id="reqCount">0 total</span></div>
+    <div id="reqList"></div>
+  </div>
+
+  <div class="tab" id="cl-chat" style="display:none;padding:18px;">
+    <div class="chat-wrap">
+      <div class="chat-msgs" id="chatBox"></div>
+      <div class="chat-bar">
+        <input class="inp" id="msg" placeholder="Write a message...">
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab" id="cl-acc" style="display:none;">
+    <div class="profile-banner">
+      <div class="p-av" id="accAv">CL</div>
+      <div class="p-info"><div class="p-name" id="accName">Client</div><div class="p-role">Client Account · Active</div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" id="sTotal">0</div><div class="stat-lbl">Total</div></div>
+      <div class="stat-box"><div class="stat-num" id="sPend">0</div><div class="stat-lbl">Pending</div></div>
+      <div class="stat-box"><div class="stat-num" id="sDone">0</div><div class="stat-lbl">Done</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="menu-item" onclick="show('pg-about')"><div class="menu-ico">ℹ️</div><div class="menu-txt"><p>About Us</p><small>Learn about our mission</small></div><span class="menu-arr">›</span></div>
+    <div class="menu-item" onclick="show('pg-work')"><div class="menu-ico">🤝</div><div class="menu-txt"><p>Work With Us</p><small>Join our technician team</small></div><span class="menu-arr">›</span></div>
+    <div class="menu-item danger" onclick="logout()"><div class="menu-ico">🚪</div><div class="menu-txt"><p>Sign Out</p><small>End your session</small></div><span class="menu-arr">›</span></div>
+  </div>
+</div>
+
+<div id="pg-tech" class="pg">
+  <div class="app-header">
+    <div class="hd-left">
+      <div class="av tech" id="tcAv">TC</div>
+      <div class="hd-info">
+        <div class="name" id="tcName">Technician</div>
+        <div class="role-lbl">Tech Support · <span id="openCount" style="color:var(--burg);font-weight:700;">0 open</span></div>
+      </div>
+    </div>
+    <button class="notif-btn">🔔<span class="notif-dot"></span></button>
+  </div>
+  <div class="nav">
+    <button class="nav-btn on" onclick="goTab('tc','req',this)"><span class="ni">📋</span>Requests</button>
+    <button class="nav-btn" onclick="goTab('tc','chat',this)"><span class="ni">💬</span>Chat</button>
+    <button class="nav-btn" onclick="goTab('tc','users',this)"><span class="ni">👥</span>Users</button>
+  </div>
+
+  <div class="tab on" id="tc-req">
+    <div class="sec-hd"><h3>All Requests</h3><span id="tcReqCount">0 total</span></div>
+    <div id="techReqList"></div>
+  </div>
+
+  <div class="tab" id="tc-chat" style="display:none;">
+    <div class="sec-hd"><h3>Conversations</h3></div>
+    <div id="tcUserList"></div>
+    <div id="tcChatArea" style="display:none;flex-direction:column;">
+      <div class="divider"></div>
+      <div class="chat-wrap" style="min-height:260px;display:flex;flex-direction:column;">
+        <div class="chat-msgs" id="tcChatBox" style="flex:1;"></div>
+        <div class="chat-bar">
+          <input class="inp" id="tmsg" placeholder="Reply...">
+          <button class="send-btn" onclick="sendReply()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab" id="tc-users" style="display:none;">
+    <div class="sec-hd"><h3>Registered Users</h3></div>
+    <div id="usersList"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const TECH_CODE="tech2024";
+const db={ users:{"admin":"1234"}, requests:[], messages:[], currentUser:null };
+
+function show(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  const target = document.getElementById(id);
+  target.classList.add('on');
+  // Logic to handle display:flex for certain pages
+  if(id === 'pg-about' || id === 'pg-work') target.style.display = 'block';
+  else target.style.display = '';
+}
+
+function goTab(prefix,tab,btn){
+  const pg=prefix==='cl'?'pg-client':'pg-tech';
+  document.querySelectorAll('#'+pg+' .tab').forEach(t=>{t.classList.remove('on');t.style.display='none';});
+  const t=document.getElementById(prefix+'-'+tab);
+  t.style.display='flex'; t.classList.add('on');
+  document.querySelectorAll('#'+pg+' .nav-btn').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  if(prefix==='cl'&&tab==='acc') renderStats();
+  if(prefix==='tc'&&tab==='users') renderUsers();
+  if(prefix==='tc'&&tab==='chat') renderTcUserList();
+}
+
+function login(){
+  const u=document.getElementById('loginName').value.trim();
+  const p=document.getElementById('loginPass').value;
+  if(!u||!p) return alert('Please fill all fields');
+  if(!db.users[u]||db.users[u]!==p) return alert('Invalid credentials');
+  db.currentUser=u; show('pg-role');
+}
+
+function register(){
+  const u=document.getElementById('regName').value.trim();
+  const p=document.getElementById('regPass').value;
+  if(!u||!p) return alert('Please fill all fields');
+  if(db.users[u]) return alert('Username already taken');
+  db.users[u]=p; db.currentUser=u; show('pg-role');
+}
+
+function setRole(r){
+  if(r==='client'){
+    const ini=db.currentUser.slice(0,2).toUpperCase();
+    ['clAv','accAv'].forEach(id=>document.getElementById(id).textContent=ini);
+    ['clName','accName'].forEach(id=>document.getElementById(id).textContent=db.currentUser);
+    renderClientReqs(); renderStats(); show('pg-client');
+  }
+}
+
+function checkTech(){
+  const c=prompt('Enter technician access code:');
+  if(c===TECH_CODE){
+    const ini=db.currentUser.slice(0,2).toUpperCase();
+    document.getElementById('tcAv').textContent=ini;
+    document.getElementById('tcName').textContent=db.currentUser;
+    renderTechReqs(); show('pg-tech');
+  } else alert('Invalid access code');
+}
+
+function logout(){ db.currentUser=null; show('pg-login'); }
+
+function previewImg(input){
+  const pv=document.getElementById('imgPrev'); pv.innerHTML='';
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{const img=new Image();img.src=e.target.result;img.style.cssText='width:100%;border-radius:10px;margin-top:6px;';pv.appendChild(img);};
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+function addReq(){
+  const d=document.getElementById('device').value.trim();
+  const p=document.getElementById('problem').value.trim();
+  if(!d||!p) return alert('Please fill device type and problem');
+  const req={id:Date.now(),user:db.currentUser,device:d,problem:p,status:'pending',
+    time:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}),image:null};
+  const fi=document.getElementById('img');
+  const finish=()=>{ db.requests.unshift(req); clearForm(); renderClientReqs(); renderTechReqs(); };
+  if(fi.files[0]){const r=new FileReader();r.onload=e=>{req.image=e.target.result;finish();};r.readAsDataURL(fi.files[0]);}
+  else finish();
+}
+
+function clearForm(){
+  ['device','problem'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('img').value='';
+  document.getElementById('imgPrev').innerHTML='';
+}
+
+function renderClientReqs(){
+  const list=document.getElementById('reqList');
+  const mine=db.requests.filter(r=>r.user===db.currentUser);
+  document.getElementById('reqCount').textContent=mine.length+' total';
+  if(!mine.length){list.innerHTML='<div class="empty"><div class="eico">📭</div><p>No requests yet</p><small>Submit your first request above</small></div>';return;}
+  list.innerHTML=mine.map(r=>`
+    <div class="req-card">
+      <div class="req-top">
+        <div><div class="req-title">💻 ${r.device}</div><div class="req-desc">${r.problem}</div></div>
+        <span class="badge badge-${r.status==='done'?'done':r.status==='active'?'active':'pending'}">${r.status==='done'?'Done':r.status==='active'?'Active':'Pending'}</span>
+      </div>
+      ${r.image?`<img src="${r.image}" alt="photo">`:''}
+      <div class="req-meta">🕐 ${r.time}</div>
+    </div>`).join('');
+}
+
+function renderTechReqs(){
+  const list=document.getElementById('techReqList');
+  const open=db.requests.filter(r=>r.status!=='done').length;
+  document.getElementById('openCount').textContent=open+' open';
+  document.getElementById('tcReqCount').textContent=db.requests.length+' total';
+  if(!db.requests.length){list.innerHTML='<div class="empty"><div class="eico">📭</div><p>No requests yet</p></div>';return;}
+  list.innerHTML=db.requests.map(r=>`
+    <div class="tech-req">
+      <div class="tr-top">
+        <div class="tr-user"><div class="tr-av">${r.user.slice(0,2).toUpperCase()}</div><span class="tr-name">${r.user}</span></div>
+        <span class="badge badge-${r.status==='done'?'done':r.status==='active'?'active':'pending'}">${r.status==='done'?'Done':r.status==='active'?'Active':'Pending'}</span>
+      </div>
+      <div class="tr-device">💻 ${r.device}</div>
+      <div class="tr-desc">${r.problem}</div>
+      ${r.image?`<img src="${r.image}" style="width:100%;border-radius:8px;margin-top:10px;">`:''}
+      <div class="req-meta" style="margin-top:8px;font-size:11px;color:var(--ink3);">🕐 ${r.time}</div>
+      <div class="action-row">
+        ${r.status==='pending'?`<button class="act accept" onclick="setStatus(${r.id},'active')">Accept</button>`:''}
+        ${r.status==='active'?`<button class="act done" onclick="setStatus(${r.id},'done')">Mark Done</button>`:''}
+        <button class="act remove" onclick="removeReq(${r.id})">Remove</button>
+      </div>
+    </div>`).join('');
+}
+
+function setStatus(id,s){const r=db.requests.find(r=>r.id===id);if(r){r.status=s;renderTechReqs();}}
+function removeReq(id){db.requests=db.requests.filter(r=>r.id!==id);renderTechReqs();}
+
+function renderStats(){
+  const mine=db.requests.filter(r=>r.user===db.currentUser);
+  document.getElementById('sTotal').textContent=mine.length;
+  document.getElementById('sPend').textContent=mine.filter(r=>r.status==='pending').length;
+  document.getElementById('sDone').textContent=mine.filter(r=>r.status==='done').length;
+}
+
+function sendMsg(){
+  const inp=document.getElementById('msg');
+  const t=inp.value.trim();if(!t)return;
+  db.messages.push({sender:db.currentUser,text:t});
+  inp.value='';renderChat('chatBox',db.currentUser);
+}
+
+function renderChat(boxId,me){
+  const box=document.getElementById(boxId);
+  if(!db.messages.length){box.innerHTML='<div class="empty" style="padding:30px 0;"><div class="eico">💬</div><p>No messages yet</p></div>';return;}
+  box.innerHTML=db.messages.map(m=>`
+    <div class="msg-row ${m.sender===me?'me':''}">
+      <div class="bubble ${m.sender===me?'me':'them'}">${m.text}</div>
+    </div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+let activeTcUser=null;
+
+function renderTcUserList(){
+  const div=document.getElementById('tcUserList');
+  const users=Object.keys(db.users).filter(u=>u!==db.currentUser);
+  if(!users.length){div.innerHTML='<div class="empty"><div class="eico">👥</div><p>No users registered</p></div>';return;}
+  div.innerHTML=users.map(u=>`
+    <div class="cu-item ${activeTcUser===u?'sel':''}" onclick="pickTcUser('${u}')">
+      <div class="cu-av">${u.slice(0,2).toUpperCase()}</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--ink);">${u}</div>
+      <div style="font-size:12px;color:var(--ink3);">${db.messages.filter(m=>m.sender===u).length} messages</div></div>
+      <span style="color:var(--ink3);">›</span>
+    </div>`).join('');
+}
+
+function pickTcUser(u){
+  activeTcUser=u;
+  document.getElementById('tcChatArea').style.display='flex';
+  renderTcUserList();renderChat('tcChatBox',db.currentUser);
+}
+
+function sendReply(){
+  const inp=document.getElementById('tmsg');
+  const t=inp.value.trim();if(!t)return;
+  db.messages.push({sender:db.currentUser,text:t});
+  inp.value='';renderChat('tcChatBox',db.currentUser);
+}
+
+function renderUsers(){
+  const div=document.getElementById('usersList');
+  const users=Object.keys(db.users).filter(u=>u!==db.currentUser);
+  if(!users.length){div.innerHTML='<div class="empty"><div class="eico">👥</div><p>No users yet</p></div>';return;}
+  div.innerHTML=users.map(u=>{
+    const reqs=db.requests.filter(r=>r.user===u).length;
+    return `<div class="u-item">
+      <div class="u-av">${u.slice(0,2).toUpperCase()}</div>
+      <div><div class="u-name">${u}</div><div class="u-sub">${reqs} request${reqs!==1?'s':''}</div></div>
+      <span class="badge badge-active" style="margin-left:auto;">Active</span>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('msg').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+document.getElementById('tmsg').addEventListener('keydown',e=>{if(e.key==='Enter')sendReply();});
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+</script>
+</body>
+</html>
